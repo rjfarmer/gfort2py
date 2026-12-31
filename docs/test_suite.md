@@ -53,6 +53,7 @@ logical function check_a_int()
     if(a_int/=99) return
 
     a_int = 50
+    check_a_int = .true.
 end function check_a_int
 ````
 
@@ -93,20 +94,18 @@ and
 
 ````
     # Note python tests must start with test_
-    def test_a_int(self,capfd):
+    def test_a_int(self, fortran_output):
         # Set value
         x.a_int = 99
 
         # Check python set it correctly
         assert x.a_int == 99
 
-        # This captures the stdout and stderr
-        out, err = capfd.readouterr()
+        # Capture Fortran stdout during the procedure call
+        with fortran_output() as get_output:
+            x.check_a_int()
 
-        # Call function to check variable was set
-        res = x.check_a_int()
-
-        assert int(strip(out)) == 99
+        assert int(get_output().strip()) == 99
 ````
 
 ## Procedure arguments
@@ -123,6 +122,7 @@ logical function check_args(x)
     if(x/=99) return
 
     x = 50
+    check_args = .true.
 end function check_args
 ````
 
@@ -133,7 +133,7 @@ end function check_args
 integer function check_result(x)
     integer :: x
 
-    check_args = -1
+    check_result = -1
 
     if(x/=99) return
 
